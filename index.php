@@ -1,4 +1,11 @@
-<?php session_start(); ?>
+<?php 
+
+session_start(); 
+require_once 'Usuario.php';
+
+$usuarios = Usuario::listarTodos();
+
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -8,28 +15,20 @@
 </head>
 <body>
     <h1>Lista de Usuários</h1>
-    <ul>
-        <?php
-            require_once 'Usuario.php';
 
-            if (!empty($_POST['nome'])) {
-                $_SESSION['nomes'][] = htmlspecialchars($_POST['nome']);
+        <?php          
+            if (empty($usuarios)) {
+                echo "<p><strong>Alerta:</strong> Não há registros cadastros!</p>";
+                echo '<p><a href="form.php">Clique aqui para incluir um novo nome</a></p>';
+            } else {
+                echo "<ul>";
+                foreach ($usuarios as $usuario) {
+                    echo "<li>" . $usuario->getNome() . "</li>";
+                }
+                echo "</ul>";
+
+                echo '<p><a href="form.php">Cadastrar um novo nome</a></p>';
             }
-
-            foreach ($_SESSION['nomes'] ?? array() as $nome) {
-                $novoUsuario = new Usuario($nome);
-                $novoUsuario->setName();
-            }
-
-            $usuarios = Usuario::listarTodos();
-
-            foreach ($usuarios as $usuario) {
-                echo "<li>{$usuario->getNome()}</li>";
-            }
-        ?>
-    </ul>
-    <form method="post">
-        <input type="text" name="nome">
-    </form>
+        ?>    
 </body>
 </html>
